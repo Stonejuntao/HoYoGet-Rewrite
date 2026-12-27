@@ -21,36 +21,50 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Import source archive (first run only)
+      - name: Download source archive
+        if: ${{ !hashFiles('app/build.gradle.kts') }}
         run: |
-          if [ ! -f app/build.gradle.kts ]; then
-            curl -fsSL --retry 3 "$SRC_URL" -o /tmp/src.zip
-            rm -rf /tmp/src && mkdir -p /tmp/src
-            unzip -q /tmp/src.zip -d /tmp/src -x '*/design/liquid-glass/*.png'
-            cp -r /tmp/src/HoYoGet-Rewrite-2.5.0/. .
-            rm -rf dist
-            git config user.name 'github-actions[bot]'
-            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-            git add -A
-            git commit -m 'feat: HoYoGet 重写版 v2.5.0（液态玻璃 UI）源码、README 与验证报告'
-            git push origin HEAD:main
-          else
-            echo 'Source already present, skip import.'
-          fi
+          set -uo pipefail
+          CODE=$(curl -sSL --retry 2 --connect-timeout 20 --max-time 90 -w '%{http_code}' "$SRC_URL" -o /tmp/src.zip)
+          RC=$?
+          echo "curl_rc=$RC http_code=$CODE"
+          ls -l /tmp/src.zip || true
+          if [ $RC -ne 0 ]; then echo "::error::curl failed rc=$RC http=$CODE"; exit 1; fi
+          unzip -tq /tmp/src.zip || { echo "::error::zip corrupt"; exit 1; }
+
+      - name: Import source into repository
+        if: ${{ !hashFiles('app/build.gradle.kts') }}
+        run: |
+          set -uo pipefail
+          rm -rf /tmp/src && mkdir -p /tmp/src
+          unzip -q /tmp/src.zip -d /tmp/src -x '*/design/liquid-glass/*.png'
+          cp -r /tmp/src/HoYoGet-Rewrite-2.5.0/. .
+          rm -rf dist
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -m 'feat: HoYoGet 重写版 v2.5.0（液态玻璃 UI）源码、README 与验证报告' || { echo "::error::commit failed"; exit 1; }
+          git push origin HEAD:main || { echo "::error::git push failed"; exit 1; }
+          echo "pushed $(git rev-parse HEAD)"
 
       - name: Publish release with verified APK
+        id: publish
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          set -uo pipefail
           if gh release view v2.5.0 > /dev/null 2>&1; then
             echo 'Release v2.5.0 already exists, skip.'
             exit 0
           fi
           mkdir -p release
-          curl -fsSL --retry 3 "$APK_URL" -o release/HoYoGet-2.5.0-liquidglass-release.apk
+          CODE=$(curl -sSL --retry 2 --connect-timeout 20 --max-time 120 -w '%{http_code}' "$APK_URL" -o release/HoYoGet-2.5.0-liquidglass-release.apk)
+          RC=$?
+          echo "apk curl_rc=$RC http_code=$CODE"
+          if [ $RC -ne 0 ]; then echo "::error::apk curl failed rc=$RC http=$CODE"; exit 1; fi
           ACTUAL=$(sha256sum release/HoYoGet-2.5.0-liquidglass-release.apk | awk '{print $1}')
           if [ "$ACTUAL" != "$APK_SHA256" ]; then
-            echo "APK sha256 mismatch: $ACTUAL"
+            echo "::error::APK sha256 mismatch: $ACTUAL"
             exit 1
           fi
           SIZE=$(stat -c%s release/HoYoGet-2.5.0-liquidglass-release.apk)
@@ -59,5 +73,5 @@ jobs:
           gh release create v2.5.0 release/HoYoGet-2.5.0-liquidglass-release.apk \
             --target "$(git rev-parse HEAD)" \
             --title 'HoYoGet 重写版 v2.5.0 · 液态玻璃' \
-            --notes-file release_notes.md
+            --notes-file release_notes.md || { echo "::error::gh release create failed"; exit 1; }
           gh release view v2.5.0
