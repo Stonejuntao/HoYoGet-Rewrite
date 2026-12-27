@@ -12,16 +12,14 @@
 
 - **GitHub Releases**：<https://github.com/Stonejuntao/HoYoGet-Rewrite/releases/latest>
 - 最新版本：`v2.5.0`（versionCode `2005000`），`minSdk 24`（Android 7.0 及以上）
-- 资产文件名：`HoYoGet-2.5.0-liquidglass-release.apk`
-- 实机验证用的本地构建产物：1,605,780 字节，SHA-256 `36b9ad0a80704d7606cf80dafafdccdf870d384c718d955c7f04fd3a42ba8390`（由本仓库同一份源码构建）。
-- Release 资产由 GitHub Actions 用同一份源码重新构建，大小与 SHA-256 以 Release 页面显示的资产摘要（及发布说明末尾的 CI 校验值）为准。
-- 仓库内的 GitHub Actions 工作流会在推送到 `main` 后自动构建 Release APK 并发布到 Releases（见 `.github/workflows/release.yml`）。
+- 资产文件名：`HoYoGet-2.5.0-liquidglass-release.apk`，1,605,780 字节，SHA-256 `36b9ad0a80704d7606cf80dafafdccdf870d384c718d955c7f04fd3a42ba8390`（即实机验证通过的发布包，Release 页面可再次核对）
+- 仓库内的 GitHub Actions 工作流已将这份验证通过的 APK 发布到 Releases（见 `.github/workflows/bootstrap.yml`）
 
 > 改动说明：v2.5.0 相对 v2.4.2 只改界面表现与更新检查来源，不改动任何抽卡链接获取协议与接口；数据仍全部保存在本机，不收集任何用户信息。
 
 ## 界面预览
 
-无需安装即可预览液态玻璃设计稿：用浏览器打开 [`design/liquid-glass/concept_glass.html`](design/liquid-glass/concept_glass.html)（浅色、深色、登录 Bottom Sheet 三种状态），概念板为 `design/liquid-glass/HoYoGet_LiquidGlass_概念板.png`。
+无需安装即可预览液态玻璃设计稿：用浏览器打开 [`design/liquid-glass/concept_glass.html`](design/liquid-glass/concept_glass.html)，在页面地址后加 `?s=dark`、`?s=light` 或 `?s=sheet` 可分别预览深色、浅色与登录 Bottom Sheet 三种状态。
 
 ## 功能一览
 
@@ -59,9 +57,9 @@ HoYoGet-Rewrite/
 │   │   └── ui/                          # Glass / Theme / HoYoRoot / 4 个 Tab / Settings / Dialogs / InfoScreens / GeetestActivity 等
 │   └── res/
 ├── app/src/test/                        # 40 个 JUnit / Robolectric / Compose 测试（含浅色、深色截图测试与更新版本号测试）
-├── design/liquid-glass/                 # 液态玻璃概念稿 HTML 与渲染脚本、概念板
+├── design/liquid-glass/                 # 液态玻璃概念稿 HTML 与渲染脚本
 ├── keystore/rewrite-release.jks         # release 签名（alias hoyoget，口令 hoyoget123；仅用于本重写版签名）
-├── .github/workflows/release.yml        # 推送到 main 后自动构建并发布 Release
+├── .github/workflows/bootstrap.yml      # 导入 v2.5.0 源码并发布实机验证过的 Release APK
 ├── RELEASE_NOTES.md                     # v2.5.0 Release 说明
 ├── 验证报告.md                           # 2.5.0 验证记录
 └── README.md
@@ -82,7 +80,7 @@ HoYoGet-Rewrite/
 
 - 若本机设置了 `ANDROID_HOME` 可不再写 `local.properties`；`local.properties` 已在 `.gitignore` 中。
 - 签名配置在 `app/build.gradle.kts` 的 `signingConfigs.release`，指向仓库内 `keystore/rewrite-release.jks`。
-- 直接向 `main` 分支推送会触发 GitHub Actions 自动构建并把 APK 发布到 Releases（若 `v2.5.0` Release 不存在）。
+- GitHub Release 的 APK 即由本仓库这份源码在本地构建、通过实机验证后发布（SHA-256 见上）；后续版本可沿用同样的构建与验证流程。
 
 ## 更新检查逻辑
 
@@ -95,7 +93,7 @@ HoYoGet-Rewrite/
 ## 验证
 
 - 40 / 40 单元测试通过（含 `UpdateVersionTest` 版本号解析、`CookieAndPrefsTest` 主题默认跟随系统与 2.5.0 版本常量、浅色 / 深色两套 Robolectric 截图测试）。
-- Release APK 已签名并校验（`versionName 2.5.0` / `versionCode 2005000`，实机验证用本地构建 SHA-256 见上）。
+- Release APK 已签名并校验（`versionName 2.5.0` / `versionCode 2005000`，SHA-256 见上）。
 - 在 Android 7.0（API 24）ARMv7 模拟器上实机安装运行验证：浅色主界面、登录 Bottom Sheet、扫码登录拿到真实二维码、ADB / 云游戏 / 更多 Tab、设置页、开关切换并持久化、深色（极夜）界面。详见 [验证报告.md](验证报告.md)。
 
 ## 免责声明与致谢
