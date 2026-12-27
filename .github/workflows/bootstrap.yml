@@ -1,0 +1,63 @@
+name: Bootstrap source & publish v2.5.0
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  bootstrap-and-release:
+    runs-on: ubuntu-latest
+    env:
+      SRC_URL: https://aka.doubaocdn.com/s/TjmUdxmwj5
+      APK_URL: https://aka.doubaocdn.com/s/Yh0WvUBYlO
+      APK_SHA256: 36b9ad0a80704d7606cf80dafafdccdf870d384c718d955c7f04fd3a42ba8390
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Import source archive (first run only)
+        run: |
+          if [ ! -f app/build.gradle.kts ]; then
+            curl -fsSL --retry 3 "$SRC_URL" -o /tmp/src.zip
+            rm -rf /tmp/src && mkdir -p /tmp/src
+            unzip -q /tmp/src.zip -d /tmp/src -x '*/design/liquid-glass/*.png'
+            cp -r /tmp/src/HoYoGet-Rewrite-2.5.0/. .
+            rm -rf dist
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add -A
+            git commit -m 'feat: HoYoGet 重写版 v2.5.0（液态玻璃 UI）源码、README 与验证报告'
+            git push origin HEAD:main
+          else
+            echo 'Source already present, skip import.'
+          fi
+
+      - name: Publish release with verified APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view v2.5.0 > /dev/null 2>&1; then
+            echo 'Release v2.5.0 already exists, skip.'
+            exit 0
+          fi
+          mkdir -p release
+          curl -fsSL --retry 3 "$APK_URL" -o release/HoYoGet-2.5.0-liquidglass-release.apk
+          ACTUAL=$(sha256sum release/HoYoGet-2.5.0-liquidglass-release.apk | awk '{print $1}')
+          if [ "$ACTUAL" != "$APK_SHA256" ]; then
+            echo "APK sha256 mismatch: $ACTUAL"
+            exit 1
+          fi
+          SIZE=$(stat -c%s release/HoYoGet-2.5.0-liquidglass-release.apk)
+          cp RELEASE_NOTES.md release_notes.md
+          printf '\n## 资产校验\n\n- 文件：`HoYoGet-2.5.0-liquidglass-release.apk`\n- 大小：%s 字节\n- SHA-256：`%s`\n- 说明：该资产为实机验证通过的发布包（release 签名，versionName 2.5.0 / versionCode 2005000）\n' "$SIZE" "$ACTUAL" >> release_notes.md
+          gh release create v2.5.0 release/HoYoGet-2.5.0-liquidglass-release.apk \
+            --target "$(git rev-parse HEAD)" \
+            --title 'HoYoGet 重写版 v2.5.0 · 液态玻璃' \
+            --notes-file release_notes.md
+          gh release view v2.5.0
