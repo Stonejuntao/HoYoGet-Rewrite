@@ -13,6 +13,8 @@
 ## 下载
 
 - 文件：`HoYoGet-2.5.0-liquidglass-release.apk`
+- 大小：1,605,780 字节
+- SHA-256：`36b9ad0a80704d7606cf80dafafdccdf870d384c718d955c7f04fd3a42ba8390`
 - 要求：Android 7.0+（minSdk 24）；包名 `com.stonejuntao.hoyoget`
 
 ## 验证摘要
