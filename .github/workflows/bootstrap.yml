@@ -37,7 +37,7 @@ jobs:
         run: |
           set -uo pipefail
           rm -rf /tmp/src && mkdir -p /tmp/src
-          unzip -q /tmp/src.zip -d /tmp/src -x '*/design/liquid-glass/*.png'
+          unzip -q /tmp/src.zip -d /tmp/src -x '*/design/liquid-glass/*.png' '*/.github/*'
           cp -r /tmp/src/HoYoGet-Rewrite-2.5.0/. .
           rm -rf dist
           git config user.name 'github-actions[bot]'
