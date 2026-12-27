@@ -1,0 +1,12 @@
+*.iml
+.idea/
+.gradle/
+.kotlin/
+build/
+app/build/
+captures/
+local.properties
+*.apk
+dist/*.zip
+HoYoGet-Rewrite-*-src.zip
+*.log
