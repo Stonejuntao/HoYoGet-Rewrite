@@ -1,4 +1,4 @@
-name: Publish v2.5.1 source & release
+name: Publish v2.5.2 source & release
 
 on:
   push:
@@ -14,9 +14,9 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     env:
-      SRC_URL: https://aka.doubaocdn.com/s/WzRbuFQ9nP
-      APK_URL: https://aka.doubaocdn.com/s/IuWnljNzO0
-      APK_SHA256: bf5fecfcc0692efd0a405c6e77bf2374a2f9f68d3241dd9bb72ff73addaee1a9
+      SRC_URL: https://aka.doubaocdn.com/s/TAjoU1atyH
+      APK_URL: https://aka.doubaocdn.com/s/jbp5U7lV3q
+      APK_SHA256: bf634ee78ca555a0f02775232cdf9c160cd6ae0565a27ef00b10bcb554a4a2d6
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -46,7 +46,7 @@ jobs:
           if git diff --cached --quiet; then
             echo 'No source changes to commit.'
           else
-            git commit -m 'fix: v2.5.1 登录协议修复（新版扫码 / 短信验证码明文 / v2 凭据）源码与验证报告'
+            git commit -m 'chore: v2.5.2 开发者署名改为「小伙伴」并更新文档'
             git push origin HEAD:main || { echo "::error::git push failed"; exit 1; }
             echo "pushed $(git rev-parse HEAD)"
           fi
@@ -57,25 +57,25 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -uo pipefail
-          if gh release view v2.5.1 > /dev/null 2>&1; then
-            echo 'Release v2.5.1 already exists, skip.'
+          if gh release view v2.5.2 > /dev/null 2>&1; then
+            echo 'Release v2.5.2 already exists, skip.'
             exit 0
           fi
           mkdir -p release
-          CODE=$(curl -sSL --retry 3 --connect-timeout 20 --max-time 180 -w '%{http_code}' "$APK_URL" -o release/HoYoGet-2.5.1-liquidglass-release.apk)
+          CODE=$(curl -sSL --retry 3 --connect-timeout 20 --max-time 180 -w '%{http_code}' "$APK_URL" -o release/HoYoGet-2.5.2-liquidglass-release.apk)
           RC=$?
           echo "apk curl_rc=$RC http_code=$CODE"
           if [ $RC -ne 0 ]; then echo "::error::apk curl failed rc=$RC http=$CODE"; exit 1; fi
-          ACTUAL=$(sha256sum release/HoYoGet-2.5.1-liquidglass-release.apk | awk '{print $1}')
+          ACTUAL=$(sha256sum release/HoYoGet-2.5.2-liquidglass-release.apk | awk '{print $1}')
           if [ "$ACTUAL" != "$APK_SHA256" ]; then
             echo "::error::APK sha256 mismatch: $ACTUAL"
             exit 1
           fi
-          SIZE=$(stat -c%s release/HoYoGet-2.5.1-liquidglass-release.apk)
+          SIZE=$(stat -c%s release/HoYoGet-2.5.2-liquidglass-release.apk)
           cp RELEASE_NOTES.md release_notes.md
-          printf '\n## 资产校验\n\n- 文件：`HoYoGet-2.5.1-liquidglass-release.apk`\n- 大小：%s 字节\n- SHA-256：`%s`\n- 说明：该资产为实机验证通过的发布包（release 签名，versionName 2.5.1 / versionCode 2005001）\n' "$SIZE" "$ACTUAL" >> release_notes.md
-          gh release create v2.5.1 release/HoYoGet-2.5.1-liquidglass-release.apk \
+          printf '\n## 资产校验\n\n- 文件：`HoYoGet-2.5.2-liquidglass-release.apk`\n- 大小：%s 字节\n- SHA-256：`%s`\n- 说明：该资产为实机验证通过的发布包（release 签名，versionName 2.5.2 / versionCode 2005002，开发者署名 小伙伴）\n' "$SIZE" "$ACTUAL" >> release_notes.md
+          gh release create v2.5.2 release/HoYoGet-2.5.2-liquidglass-release.apk \
             --target "$(git rev-parse HEAD)" \
-            --title 'HoYoGet 重写版 v2.5.1 · 登录协议修复' \
+            --title 'HoYoGet 重写版 v2.5.2 · 开发者署名更新' \
             --notes-file release_notes.md || { echo "::error::gh release create failed"; exit 1; }
-          gh release view v2.5.1
+          gh release view v2.5.2
