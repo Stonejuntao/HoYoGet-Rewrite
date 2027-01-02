@@ -1,4 +1,4 @@
-# HoYoGet 重写版 v2.5.3 · 液态玻璃
+# HoYoGet 重写版 v2.5.4 · 液态玻璃
 
 [![一键下载最新版](https://img.shields.io/badge/%E2%AC%87%20%E4%B8%80%E9%94%AE%E4%B8%8B%E8%BD%BD-HoYoGet%20APK-3b82f6?style=for-the-badge)](https://github.com/Stonejuntao/HoYoGet-Rewrite/releases/latest)
 [![支持版本](https://img.shields.io/badge/Android-7.0%2B-22c55e?style=for-the-badge)](https://github.com/Stonejuntao/HoYoGet-Rewrite/releases/latest)
@@ -7,6 +7,7 @@
 
 ## 更新亮点
 
+- **检查更新抗限流（v2.5.4）**：`api.github.com` 未登录时限流 60 次/小时/IP，打满后「检查更新」会直接失败。现在改为 API 失败自动读 `releases.atom`（无限流）取最新 tag，再回退原接口。
 - **更新弹窗一键下载（v2.5.3）**：发现新版本后不再只跳浏览器，弹窗内直接下载安装包，带进度条，下载完成自动拉起系统安装界面。
 - **更新说明去 Markdown 标记（v2.5.3）**：Release 说明原本是 Markdown，弹窗里会显示一堆 `#`、`**`、反引号；现在改为分段渲染（标题加粗、要点缩进），只保留可读文案。
 - **失效链接全部换掉（v2.5.3）**：原版 `www.hoyoget.com` 的文档 / 疑难解答 / 反馈 / 赞助页面均已 404。更多页改为指向本仓库 README 与 Issues，关于页增加「GitHub Releases（一键下载）」与「赞赏码」入口。
@@ -23,13 +24,13 @@
 ## 下载
 
 - **GitHub Releases**：<https://github.com/Stonejuntao/HoYoGet-Rewrite/releases/latest>
-- 最新版本：`v2.5.3`（versionCode `2005003`），`minSdk 24`（Android 7.0 及以上）
-- 资产文件名：`HoYoGet-2.5.3-liquidglass-release.apk`
-- 实机验证用的本地构建产物：1,830,876 字节，SHA-256 `74b6b44120fa5d933064e818f85842318dbe5774fde7e905541ef9bc34a27a47`（由本仓库同一份源码构建）。
+- 最新版本：`v2.5.4`（versionCode `2005004`），`minSdk 24`（Android 7.0 及以上）
+- 资产文件名：`HoYoGet-2.5.4-liquidglass-release.apk`
+- 实机验证用的本地构建产物：1,830,876 字节，SHA-256 `07874b7cf475940b23882e507f1ae529507316c6d10bcaeea567844101d78d13`（由本仓库同一份源码构建）。
 - Release 资产若由 GitHub Actions 重新构建，ZIP 时间戳不同会导致哈希不同，大小与 SHA-256 以 Release 页面显示的资产摘要为准。
 - 仓库内的 GitHub Actions 工作流会在推送到 `main` 后自动构建 Release APK 并发布到 Releases（以 `.github/workflows/` 下的工作流为准）。
 
-> 改动说明：v2.5.3 相对 v2.5.2 修复更新弹窗（说明去 Markdown 标记、一键下载带进度并自动拉起安装）、把失效的官网入口换成仓库地址、关于页加入赞赏码；液态玻璃界面、登录协议与抽卡链接获取逻辑均未改动。数据仍全部保存在本机，不收集任何用户信息。
+> 改动说明：v2.5.4 相对 v2.5.2 修复更新弹窗（说明去 Markdown 标记、一键下载带进度并自动拉起安装）、把失效的官网入口换成仓库地址、关于页加入赞赏码；液态玻璃界面、登录协议与抽卡链接获取逻辑均未改动。数据仍全部保存在本机，不收集任何用户信息。
 
 ## 界面预览
 
@@ -82,8 +83,8 @@ HoYoGet-Rewrite/
 ├── design/liquid-glass/                 # 液态玻璃概念稿 HTML 与渲染脚本、概念板
 ├── keystore/rewrite-release.jks         # release 签名（alias hoyoget，口令 hoyoget123；仅用于本重写版签名）
 ├── .github/workflows/                   # GitHub Actions 发布工作流
-├── RELEASE_NOTES.md                     # v2.5.3 Release 说明
-├── 验证报告.md                           # 2.5.3 验证记录
+├── RELEASE_NOTES.md                     # v2.5.4 Release 说明
+├── 验证报告.md                           # 2.5.4 验证记录
 ├── docs/赞赏码.png                       # 微信赞赏码
 └── README.md
 ```

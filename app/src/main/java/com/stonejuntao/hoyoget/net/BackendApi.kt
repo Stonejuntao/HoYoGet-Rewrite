@@ -28,9 +28,35 @@ object BackendApi {
      * GitHub 不可用（限流 / 无 Release / 无网络）时回退到原版升级接口。
      */
     fun checkUpdate(): UpdateInfo {
-        val github = runCatching { checkGithubUpdate() }.getOrNull()
-        if (github != null) return github
+        runCatching { checkGithubUpdate() }.getOrNull()?.let { return it }
+        // api.github.com 未登录时限流 60 次/小时/IP，被限流时改读 releases.atom（无限流）
+        runCatching { checkGithubUpdateByAtom() }.getOrNull()?.let { return it }
         return checkOriginalUpdate()
+    }
+
+    /** 从 releases.atom 里取最新 tag（形如 v2.5.4）。 */
+    internal fun parseAtomTag(xml: String): String {
+        val m = Regex("releases/tag/([^\"<\\s]+)").find(xml)
+        return m?.groupValues?.get(1)?.trim().orEmpty()
+    }
+
+    /**
+     * GitHub API 限流 / 不可用时的兜底：读 `releases.atom`（Atom 订阅，无限流）拿最新 tag，
+     * 按发布资产命名约定拼出 APK 下载地址；拿不到正文说明，用简短提示替代。
+     */
+    internal fun checkGithubUpdateByAtom(): UpdateInfo {
+        val xml = Http.getText("${AppInfo.GITHUB_URL}/releases.atom")
+        val tag = parseAtomTag(xml)
+        if (tag.isBlank()) throw Http.ApiException(-1, "releases.atom 解析失败")
+        val versionName = tag.removePrefix("v").removePrefix("V")
+        val code = parseVersionCode(versionName)
+        if (code <= 0) throw Http.ApiException(-1, "GitHub 版本号解析失败：$tag")
+        return UpdateInfo(
+            versionName = versionName,
+            versionCode = code,
+            content = "有新版本可用（$versionName）。点击「一键下载」即可直接安装，升级不会清空本地数据。",
+            downloadUrl = "${AppInfo.GITHUB_URL}/releases/download/$tag/HoYoGet-$versionName-liquidglass-release.apk",
+        )
     }
 
     /** 解析 GitHub Release 最新版本信息。 */

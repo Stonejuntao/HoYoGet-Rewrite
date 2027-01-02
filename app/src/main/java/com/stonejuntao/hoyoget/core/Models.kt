@@ -140,8 +140,8 @@ enum class CloudGame(val label: String, val defaultUrl: String) {
 }
 
 object AppInfo {
-    const val VERSION_NAME = "2.5.3"
-    const val VERSION_CODE = 2005003
+    const val VERSION_NAME = "2.5.4"
+    const val VERSION_CODE = 2005004
     const val PRIVACY_VERSION = 1
     /** 关于页展示的开发者署名。 */
     const val DEVELOPER_NAME = "小伙伴"
