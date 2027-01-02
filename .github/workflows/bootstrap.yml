@@ -1,31 +1,32 @@
-name: Bootstrap source & publish v2.5.0
+name: Publish v2.5.1 source & release
 
 on:
   push:
     branches: [ main ]
+    paths:
+      - .github/workflows/bootstrap.yml
   workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
-  bootstrap-and-release:
+  publish:
     runs-on: ubuntu-latest
     env:
-      SRC_URL: https://aka.doubaocdn.com/s/TjmUdxmwj5
-      APK_URL: https://aka.doubaocdn.com/s/Yh0WvUBYlO
-      APK_SHA256: 36b9ad0a80704d7606cf80dafafdccdf870d384c718d955c7f04fd3a42ba8390
+      SRC_URL: https://aka.doubaocdn.com/s/WzRbuFQ9nP
+      APK_URL: https://aka.doubaocdn.com/s/IuWnljNzO0
+      APK_SHA256: bf5fecfcc0692efd0a405c6e77bf2374a2f9f68d3241dd9bb72ff73addaee1a9
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      - name: Download source archive
-        if: ${{ !hashFiles('app/build.gradle.kts') }}
+      - name: Download and validate source archive
         run: |
           set -uo pipefail
-          CODE=$(curl -sSL --retry 2 --connect-timeout 20 --max-time 90 -w '%{http_code}' "$SRC_URL" -o /tmp/src.zip)
+          CODE=$(curl -sSL --retry 3 --connect-timeout 20 --max-time 120 -w '%{http_code}' "$SRC_URL" -o /tmp/src.zip)
           RC=$?
           echo "curl_rc=$RC http_code=$CODE"
           ls -l /tmp/src.zip || true
@@ -33,19 +34,22 @@ jobs:
           unzip -tq /tmp/src.zip || { echo "::error::zip corrupt"; exit 1; }
 
       - name: Import source into repository
-        if: ${{ !hashFiles('app/build.gradle.kts') }}
         run: |
           set -uo pipefail
           rm -rf /tmp/src && mkdir -p /tmp/src
-          unzip -q /tmp/src.zip -d /tmp/src -x '*/design/liquid-glass/*.png' '*/.github/*'
-          cp -r /tmp/src/HoYoGet-Rewrite-2.5.0/. .
-          rm -rf dist
+          unzip -q /tmp/src.zip -d /tmp/src
+          cp -r /tmp/src/. .
+          rm -rf dist .kotlin
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -A
-          git commit -m 'feat: HoYoGet 重写版 v2.5.0（液态玻璃 UI）源码、README 与验证报告' || { echo "::error::commit failed"; exit 1; }
-          git push origin HEAD:main || { echo "::error::git push failed"; exit 1; }
-          echo "pushed $(git rev-parse HEAD)"
+          if git diff --cached --quiet; then
+            echo 'No source changes to commit.'
+          else
+            git commit -m 'fix: v2.5.1 登录协议修复（新版扫码 / 短信验证码明文 / v2 凭据）源码与验证报告'
+            git push origin HEAD:main || { echo "::error::git push failed"; exit 1; }
+            echo "pushed $(git rev-parse HEAD)"
+          fi
 
       - name: Publish release with verified APK
         id: publish
@@ -53,25 +57,25 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -uo pipefail
-          if gh release view v2.5.0 > /dev/null 2>&1; then
-            echo 'Release v2.5.0 already exists, skip.'
+          if gh release view v2.5.1 > /dev/null 2>&1; then
+            echo 'Release v2.5.1 already exists, skip.'
             exit 0
           fi
           mkdir -p release
-          CODE=$(curl -sSL --retry 2 --connect-timeout 20 --max-time 120 -w '%{http_code}' "$APK_URL" -o release/HoYoGet-2.5.0-liquidglass-release.apk)
+          CODE=$(curl -sSL --retry 3 --connect-timeout 20 --max-time 180 -w '%{http_code}' "$APK_URL" -o release/HoYoGet-2.5.1-liquidglass-release.apk)
           RC=$?
           echo "apk curl_rc=$RC http_code=$CODE"
           if [ $RC -ne 0 ]; then echo "::error::apk curl failed rc=$RC http=$CODE"; exit 1; fi
-          ACTUAL=$(sha256sum release/HoYoGet-2.5.0-liquidglass-release.apk | awk '{print $1}')
+          ACTUAL=$(sha256sum release/HoYoGet-2.5.1-liquidglass-release.apk | awk '{print $1}')
           if [ "$ACTUAL" != "$APK_SHA256" ]; then
             echo "::error::APK sha256 mismatch: $ACTUAL"
             exit 1
           fi
-          SIZE=$(stat -c%s release/HoYoGet-2.5.0-liquidglass-release.apk)
+          SIZE=$(stat -c%s release/HoYoGet-2.5.1-liquidglass-release.apk)
           cp RELEASE_NOTES.md release_notes.md
-          printf '\n## 资产校验\n\n- 文件：`HoYoGet-2.5.0-liquidglass-release.apk`\n- 大小：%s 字节\n- SHA-256：`%s`\n- 说明：该资产为实机验证通过的发布包（release 签名，versionName 2.5.0 / versionCode 2005000）\n' "$SIZE" "$ACTUAL" >> release_notes.md
-          gh release create v2.5.0 release/HoYoGet-2.5.0-liquidglass-release.apk \
+          printf '\n## 资产校验\n\n- 文件：`HoYoGet-2.5.1-liquidglass-release.apk`\n- 大小：%s 字节\n- SHA-256：`%s`\n- 说明：该资产为实机验证通过的发布包（release 签名，versionName 2.5.1 / versionCode 2005001）\n' "$SIZE" "$ACTUAL" >> release_notes.md
+          gh release create v2.5.1 release/HoYoGet-2.5.1-liquidglass-release.apk \
             --target "$(git rev-parse HEAD)" \
-            --title 'HoYoGet 重写版 v2.5.0 · 液态玻璃' \
+            --title 'HoYoGet 重写版 v2.5.1 · 登录协议修复' \
             --notes-file release_notes.md || { echo "::error::gh release create failed"; exit 1; }
-          gh release view v2.5.0
+          gh release view v2.5.1
