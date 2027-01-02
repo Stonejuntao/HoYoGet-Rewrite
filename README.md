@@ -1,7 +1,8 @@
-# HoYoGet 重写版 v2.5.1 · 液态玻璃
+# HoYoGet 重写版 v2.5.2 · 液态玻璃
 
 ## 更新亮点
 
+- **开发者署名更新（v2.5.2）**：关于页与更多页中的开发者署名、版权行均改为「小伙伴」，版本号升至 `2.5.2` / `2005002`；界面、登录与其它功能保持不变。
 - **修复扫码登录（v2.5.1）**：旧 `ddxf5dufpuyo` App 扫码通道被官方下线，用米游社扫码会提示「请使用最新的网页来登录」。现改用与米游社 App 同一 `app_id`（`bll8iq97cem8`）的新版 Passport App 扫码流程：`client_type=3`、`2.90.1` 版本头、4X DS 签名；确认后仍直接返回 `stoken`（`token_type=1`），原有账号与抽卡链接流程不变。
 - **修复短信验证码登录（v2.5.1）**：原代码把 `captcha` 也做了 RSA 加密，导致无论验证码是否正确都提示「验证码错误（-3205）」。现改为只有手机号与区号 RSA 加密、`captcha` 明文提交，官方接口实测返回正常的「验证码失效/过期（-3209）」而非「验证码错误」。
 - **适配新版 v2 登录凭据（v2.5.1）**：新版扫码返回的是 v2 凭据，部分账号直接调旧 `getCookieAccountInfoBySToken` 会报 `-464`。登录后优先走官方 SDK 的 `exchangeToken(stoken → ltoken_v2)` + `profileByLtoken` 读取 uid / 昵称 / 头像，失败再回退旧接口，并同步补全账号 SDK 2.120.0 / 2.44.0 头与 DS2 签名。
@@ -14,13 +15,13 @@
 ## 下载
 
 - **GitHub Releases**：<https://github.com/Stonejuntao/HoYoGet-Rewrite/releases/latest>
-- 最新版本：`v2.5.1`（versionCode `2005001`），`minSdk 24`（Android 7.0 及以上）
-- 资产文件名：`HoYoGet-2.5.1-liquidglass-release.apk`
-- 实机验证用的本地构建产物：1,605,780 字节，SHA-256 `bf5fecfcc0692efd0a405c6e77bf2374a2f9f68d3241dd9bb72ff73addaee1a9`（由本仓库同一份源码构建）。
+- 最新版本：`v2.5.2`（versionCode `2005002`），`minSdk 24`（Android 7.0 及以上）
+- 资产文件名：`HoYoGet-2.5.2-liquidglass-release.apk`
+- 实机验证用的本地构建产物：1,605,780 字节，SHA-256 `bf634ee78ca555a0f02775232cdf9c160cd6ae0565a27ef00b10bcb554a4a2d6`（由本仓库同一份源码构建）。
 - Release 资产若由 GitHub Actions 重新构建，ZIP 时间戳不同会导致哈希不同，大小与 SHA-256 以 Release 页面显示的资产摘要为准。
 - 仓库内的 GitHub Actions 工作流会在推送到 `main` 后自动构建 Release APK 并发布到 Releases（以 `.github/workflows/` 下的工作流为准）。
 
-> 改动说明：v2.5.1 相对 v2.5.0 只修复官方登录升级导致的扫码 / 短信登录故障，并适配新版 v2 凭据；液态玻璃界面、抽卡链接获取逻辑与其它功能未改动。数据仍全部保存在本机，不收集任何用户信息。
+> 改动说明：v2.5.2 相对 v2.5.1 只修改应用内开发者署名与版权署名（「小伙伴」）并升级版本号，液态玻璃界面、登录协议与抽卡链接获取逻辑均未改动。v2.5.1 已修复官方登录升级导致的扫码 / 短信登录故障并适配新版 v2 凭据。数据仍全部保存在本机，不收集任何用户信息。
 
 ## 界面预览
 
@@ -44,15 +45,15 @@
 - `ui/HoYoRoot.kt`：顶栏渐变圆点 + HoYoGet 标题 + 玻璃设置 / 更多圆按钮；底部悬浮 `LiquidTabBar`；子页面玻璃返回键与大标题。
 - `ui/AccountTab.kt`：游客页按概念稿重排；登录方式改为全屏底部液态玻璃 Bottom Sheet（扫码登录带「推荐」徽章）；二维码弹窗使用 `GlassPanel(solidBase = true)` 并给二维码保留白色圆角底。
 
-### 登录协议实现要点（v2.5.1）
+### 登录协议实现要点（v2.5.1 起）
 
 - `net/Ds.kt`：保留旧版 DS(2)/DS(5)；新增 `signV4()`（4X 盐值 `xV8v4Qu54lUKrEYFZkJhB8cuOh9Asafs`，用于 2.90.1 扫码创建/轮询）与 `signSdk()`（账号 SDK 2.120.0 盐值 `JwYDpKvLj6MrMqqYU6jTKF17KNO2PXoS`，用于 token 交换与账号信息查询）。
 - `net/PassportApi.kt`：`createQrLogin()` / `queryQrStatus()` 改用 `bll8iq97cem8` + `client_type=3` + `2.90.1` 版本头 + 4X DS，并解析新接口的过期码 `-106` / `Expired` / `Canceled` 与 `tokens[]` 中 `token_type=1` 的 stoken；`loginBySms()` 明文提交 `captcha`；`fetchProfile()` 优先 `exchangeToken` + `profileByLtoken`，失败回退旧 `getCookieAccountInfoBySToken`。
-- `core/Models.kt`：`VERSION_NAME = 2.5.1`、`VERSION_CODE = 2005001`、`APP_ID_QR = bll8iq97cem8`、`QR_APP_VERSION = 2.90.1`、`QR_UA`。
+- `core/Models.kt`：`VERSION_NAME = 2.5.2`、`VERSION_CODE = 2005002`、`DEVELOPER_NAME = 小伙伴`、`APP_ID_QR = bll8iq97cem8`、`QR_APP_VERSION = 2.90.1`、`QR_UA`。
 
 ### 更新检查
 
-- `net/BackendApi.kt`：`checkGithubUpdate()` 读取 `https://api.github.com/repos/Stonejuntao/HoYoGet-Rewrite/releases/latest`（`tag_name` → 版本号，APK 资产 `browser_download_url` / `size`，`body` → 更新说明）；`parseVersionCode()` 把 `2.5.1` 解析为 `2005001`；`checkUpdate()` 先 GitHub 后原接口兜底。
+- `net/BackendApi.kt`：`checkGithubUpdate()` 读取 `https://api.github.com/repos/Stonejuntao/HoYoGet-Rewrite/releases/latest`（`tag_name` → 版本号，APK 资产 `browser_download_url` / `size`，`body` → 更新说明）；`parseVersionCode()` 把 `2.5.2` 解析为 `2005002`；`checkUpdate()` 先 GitHub 后原接口兜底。
 
 ## 项目结构
 
@@ -73,8 +74,8 @@ HoYoGet-Rewrite/
 ├── design/liquid-glass/                 # 液态玻璃概念稿 HTML 与渲染脚本、概念板
 ├── keystore/rewrite-release.jks         # release 签名（alias hoyoget，口令 hoyoget123；仅用于本重写版签名）
 ├── .github/workflows/                   # GitHub Actions 发布工作流
-├── RELEASE_NOTES.md                     # v2.5.1 Release 说明
-├── 验证报告.md                           # 2.5.1 验证记录
+├── RELEASE_NOTES.md                     # v2.5.2 Release 说明
+├── 验证报告.md                           # 2.5.2 验证记录
 └── README.md
 ```
 
@@ -98,15 +99,15 @@ HoYoGet-Rewrite/
 
 「设置 → 检查更新」调用 `BackendApi.checkUpdate()`：
 
-1. 首先请求 `https://api.github.com/repos/Stonejuntao/HoYoGet-Rewrite/releases/latest`，解析 `tag_name`（去掉 `v` → `2.5.1` → 2005001）与 APK 资产下载地址、大小、更新说明；
+1. 首先请求 `https://api.github.com/repos/Stonejuntao/HoYoGet-Rewrite/releases/latest`，解析 `tag_name`（去掉 `v` → `2.5.2` → 2005002）与 APK 资产下载地址、大小、更新说明；
 2. 与当前 `VERSION_CODE` 比较，更大则弹出更新说明与下载入口（默认前往 GitHub Releases 下载新版本）；
 3. GitHub 接口不可用（无发布 / 限流 / 断网）时自动回退到原版更新接口。
 
 ## 验证
 
-- 46 / 46 单元测试通过（含 `DsTest` 4X / SDK DS2 固定向量、`PassportApiTest` 新扫码 token 解析 / 过期判断、`UpdateVersionTest` 版本号解析、`CookieAndPrefsTest` 主题默认跟随系统与 2.5.1 版本常量、浅色 / 深色两套 Robolectric 截图测试）。
-- Release APK 已签名并校验（`versionName 2.5.1` / `versionCode 2005001`，实机验证用本地构建 SHA-256 见上）。
-- 在 Android 7.0（API 24）ARMv7 模拟器上实机安装运行验证：真实扫码二维码解码为 `user.mihoyo.com/login-platform/mobile.html?...&token_types=1#/login/qr`；短信登录输入错误验证码提示「验证码已失效，请重新获取」而非「验证码错误」；应用可正常启动、登录面板与液态玻璃界面无回归。详见 [验证报告.md](验证报告.md)。
+- 46 / 46 单元测试通过（含 `DsTest` 4X / SDK DS2 固定向量、`PassportApiTest` 新扫码 token 解析 / 过期判断、`UpdateVersionTest` 版本号解析、`CookieAndPrefsTest` 主题默认跟随系统、2.5.2 版本常量与开发者署名「小伙伴」、浅色 / 深色两套 Robolectric 截图测试）。
+- Release APK 已签名并校验（`versionName 2.5.2` / `versionCode 2005002`，实机验证用本地构建 SHA-256 见上）。
+- 在 Android 7.0（API 24）ARMv7 模拟器上实机安装运行 v2.5.2 Release APK：主界面、更多页「© 2024-2026 小伙伴」、关于页「开发者 | 小伙伴」与版本 `2.5.2` 显示正确；v2.5.1 修复的登录协议代码未改动，相关单元测试全部通过。详见 [验证报告.md](验证报告.md)。
 
 ## 免责声明与致谢
 

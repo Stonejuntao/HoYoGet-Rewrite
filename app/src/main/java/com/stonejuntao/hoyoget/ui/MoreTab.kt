@@ -69,7 +69,7 @@ fun MoreTab(vm: AppViewModel, onOpen: (Screen) -> Unit) {
         }
 
         Text(
-            "© 2024-2026 masm611 & TRIM5829\n此应用为第三方应用，不收集任何用户信息，数据均保存于本地",
+            "© 2024-2026 ${AppInfo.DEVELOPER_NAME}\n此应用为第三方应用，不收集任何用户信息，数据均保存于本地",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),

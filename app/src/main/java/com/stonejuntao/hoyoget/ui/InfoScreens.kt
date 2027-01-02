@@ -202,7 +202,7 @@ fun AboutScreen(vm: AppViewModel) {
 
         HoyoCard {
             Text(
-                "开发者  |  masm611  TRIM5829",
+                "开发者  |  ${AppInfo.DEVELOPER_NAME}",
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.fillMaxWidth(),
@@ -210,7 +210,7 @@ fun AboutScreen(vm: AppViewModel) {
             )
             Spacer(Modifier.height(4.dp))
             Text(
-                "开发者: ${AppInfo.DEVELOPER_EMAIL_1}, ${AppInfo.DEVELOPER_EMAIL_2}\n此应用为第三方应用，不收集任何用户信息，数据均保存于本地",
+                "此应用为第三方应用，不收集任何用户信息，数据均保存于本地",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -234,7 +234,7 @@ fun AboutScreen(vm: AppViewModel) {
         }
         Spacer(Modifier.height(16.dp))
         Text(
-            "© 2024-2026 masm611 & TRIM5829\n桂ICP备2026024865号-2A",
+            "© 2024-2026 ${AppInfo.DEVELOPER_NAME}\n桂ICP备2026024865号-2A",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,

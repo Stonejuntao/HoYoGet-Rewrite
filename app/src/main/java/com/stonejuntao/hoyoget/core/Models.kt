@@ -140,11 +140,11 @@ enum class CloudGame(val label: String, val defaultUrl: String) {
 }
 
 object AppInfo {
-    const val VERSION_NAME = "2.5.1"
-    const val VERSION_CODE = 2005001
+    const val VERSION_NAME = "2.5.2"
+    const val VERSION_CODE = 2005002
     const val PRIVACY_VERSION = 1
-    const val DEVELOPER_EMAIL_1 = "masm611@gmail.com"
-    const val DEVELOPER_EMAIL_2 = "TRIM5829@github.com"
+    /** 关于页展示的开发者署名。 */
+    const val DEVELOPER_NAME = "小伙伴"
     const val USER_AGREEMENT_URL = "https://www.hoyoget.com/HoYoGet/agreement"
     const val PRIVACY_POLICY_URL = "https://www.hoyoget.com/HoYoGet/privacy"
     const val OFFICIAL_SITE = "https://www.hoyoget.com/HoYoGet/"
