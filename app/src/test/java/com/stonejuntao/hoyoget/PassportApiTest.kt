@@ -85,6 +85,37 @@ class PassportApiTest {
     }
 
     @Test
+    fun pickQrStokenSelectsTokenType1AndMid() {
+        val a = api()
+        val data = org.json.JSONObject(
+            """{"status":"Confirmed","tokens":[{"token_type":4,"token":"cookie-tok"},{"token_type":1,"token":"stoken-v2"}],"user_info":{"mid":"123456"}}"""
+        )
+        val picked = a.pickQrStoken(data)
+        assertNotNull(picked)
+        assertEquals("stoken-v2", picked!!.first)
+        assertEquals("123456", picked.second)
+    }
+
+    @Test
+    fun pickQrStokenRejectsMissingStokenOrMid() {
+        val a = api()
+        assertNull(a.pickQrStoken(org.json.JSONObject("""{"tokens":[{"token_type":4,"token":"x"}],"user_info":{"mid":"1"}}""")))
+        assertNull(a.pickQrStoken(org.json.JSONObject("""{"tokens":[{"token_type":1,"token":"s"}],"user_info":{}}""")))
+        assertNull(a.pickQrStoken(org.json.JSONObject("""{"status":"Created"}""")))
+    }
+
+    @Test
+    fun qrExpiredDetectionCoversLegacyAndNewCodesAndMessages() {
+        assertTrue(PassportApi.isQrExpired(-3501, ""))
+        assertTrue(PassportApi.isQrExpired(-106, ""))
+        assertTrue(PassportApi.isQrExpired(-1, "二维码已过期"))
+        assertTrue(PassportApi.isQrExpired(-1, "二维码已失效，请重新获取"))
+        assertTrue(PassportApi.isQrExpired(-1, "QRCode expired"))
+        assertEquals(false, PassportApi.isQrExpired(-1, "请求频繁"))
+        assertEquals(false, PassportApi.isQrExpired(0, ""))
+    }
+
+    @Test
     fun rsaEncryptionIsNoWrapPkcs1AndRandomized() {
         val a = api()
         val c1 = a.rsa("13800138000")

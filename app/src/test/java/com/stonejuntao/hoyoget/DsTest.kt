@@ -41,6 +41,36 @@ class DsTest {
     }
 
     @Test
+    fun signV4MatchesFixedVectorForQrBody() {
+        val body = """{"ticket":"abc"}"""
+        val ds = Ds.signV4(body, 1700000000L, "123456")
+        // md5("salt=xV8v4Qu54lUKrEYFZkJhB8cuOh9Asafs&t=1700000000&r=123456&b={\"ticket\":\"abc\"}&q=")
+        assertEquals("1700000000,123456,e04267a3f6dd002d456bca00657ce838", ds)
+    }
+
+    @Test
+    fun signSdkMatchesFixedVectorForTokenExchange() {
+        val body = """{"dst_token_type":2,"mid":"1","src_token":{"token":"x","token_type":1}}"""
+        assertEquals(
+            "1700000000,123456,73ea19ad39b49bb607b5b6ee216fd5eb",
+            Ds.signSdk(body, "", 1700000000L, "123456"),
+        )
+    }
+
+    @Test
+    fun signV4UsesActualBodyAndSixDigitNonce() {
+        assertEquals(
+            "1700000000,123456," + md5("""salt=xV8v4Qu54lUKrEYFZkJhB8cuOh9Asafs&t=1700000000&r=123456&b={}&q="""),
+            Ds.signV4("{}", 1700000000L, "123456"),
+        )
+        val parts = Ds.signV4("{}").split(",")
+        assertEquals(3, parts.size)
+        assertEquals(6, parts[1].length)
+        assertTrue(parts[1].all { it.isDigit() })
+        assertEquals(32, parts[2].length)
+    }
+
+    @Test
     fun signProducesExpectedFormat() {
         val before = System.currentTimeMillis() / 1000
         val s = Ds.sign(5)

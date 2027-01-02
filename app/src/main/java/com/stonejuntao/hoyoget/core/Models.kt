@@ -140,8 +140,8 @@ enum class CloudGame(val label: String, val defaultUrl: String) {
 }
 
 object AppInfo {
-    const val VERSION_NAME = "2.5.0"
-    const val VERSION_CODE = 2005000
+    const val VERSION_NAME = "2.5.1"
+    const val VERSION_CODE = 2005001
     const val PRIVACY_VERSION = 1
     const val DEVELOPER_EMAIL_1 = "masm611@gmail.com"
     const val DEVELOPER_EMAIL_2 = "TRIM5829@github.com"
@@ -158,8 +158,12 @@ object AppInfo {
     /** 原版 DS 盐值所对应的客户端版本（2.4.2 使用 2.116.0）。 */
     const val MIYOUSHE_APP_VERSION = "2.116.0"
     const val ACCOUNT_SDK_VERSION = "2.42.0"
+    /** 新版 Passport App 扫码（2.90.1）专用版本号与 UA，不再使用已下线的 ddxf5dufpuyo。 */
+    const val QR_APP_VERSION = "2.90.1"
+    const val QR_UA = "Mozilla/5.0 miHoYoBBS/2.90.1 Capture/2.2.0"
     const val SYS_VERSION = "16.1"
     const val UA = "Mozilla/5.0 miHoYoBBS/2.116.0 HoYoGet/2.4.2"
     const val APP_ID_BBS = "bll8iq97cem8"
-    const val APP_ID_QR = "ddxf5dufpuyo"
+    /** 新版 Passport App 扫码与米游社 App 同属 bll8iq97cem8；旧的 ddxf5dufpuyo 已被官方下线。 */
+    const val APP_ID_QR = "bll8iq97cem8"
 }

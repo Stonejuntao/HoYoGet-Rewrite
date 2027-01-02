@@ -149,11 +149,13 @@ class CookieAndPrefsTest {
 
     @Test
     fun appInfoConstantsMatchOriginal242() {
-        assertEquals("2.5.0", AppInfo.VERSION_NAME)
-        assertEquals(2005000, AppInfo.VERSION_CODE)
+        assertEquals("2.5.1", AppInfo.VERSION_NAME)
+        assertEquals(2005001, AppInfo.VERSION_CODE)
         assertEquals("Mozilla/5.0 miHoYoBBS/2.116.0 HoYoGet/2.4.2", AppInfo.UA)
         assertEquals("bll8iq97cem8", AppInfo.APP_ID_BBS)
-        assertEquals("ddxf5dufpuyo", AppInfo.APP_ID_QR)
+        assertEquals("bll8iq97cem8", AppInfo.APP_ID_QR)
+        assertEquals("2.90.1", AppInfo.QR_APP_VERSION)
+        assertEquals("Mozilla/5.0 miHoYoBBS/2.90.1 Capture/2.2.0", AppInfo.QR_UA)
         assertEquals("https://ys.mihoyo.com/cloud/#/", com.stonejuntao.hoyoget.core.CloudGame.GENSHIN.defaultUrl)
         assertEquals("https://sr.mihoyo.com/cloud/#/", com.stonejuntao.hoyoget.core.CloudGame.STAR_RAIL.defaultUrl)
         // 编译期常量回归保护
