@@ -157,6 +157,7 @@ const val PRIVACY_TEXT = """HoYoGet 隐私政策
 fun AboutScreen(vm: AppViewModel) {
     val context = LocalContext.current
     var confirmClear by remember { mutableStateOf(false) }
+    var donateSheet by remember { mutableStateOf(false) }
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -225,11 +226,11 @@ fun AboutScreen(vm: AppViewModel) {
                 modifier = Modifier.fillMaxWidth(),
             )
             Spacer(Modifier.height(8.dp))
-            SettingItem("官网", AppInfo.OFFICIAL_SITE) { openUrl(context, AppInfo.OFFICIAL_SITE, vm) }
             SettingItem("GitHub 仓库（液态玻璃重写版）", AppInfo.GITHUB_REPO) { openUrl(context, AppInfo.GITHUB_URL, vm) }
-            SettingItem("赞助我们", "https://www.hoyoget.com/donate/") {
-                openUrl(context, "https://www.hoyoget.com/donate/", vm)
+            SettingItem("GitHub Releases（一键下载）", "最新版安装包与更新日志") {
+                openUrl(context, AppInfo.LATEST_RELEASE_URL, vm)
             }
+            SettingItem("赞赏码", "微信赞赏 · 请我喝杯奶茶") { donateSheet = true }
             SettingItem("清除本地数据", "清除所有本地保存的设置与账号数据") { confirmClear = true }
         }
         Spacer(Modifier.height(16.dp))
@@ -253,5 +254,9 @@ fun AboutScreen(vm: AppViewModel) {
             },
             onDismiss = { confirmClear = false },
         )
+    }
+
+    if (donateSheet) {
+        DonateQrDialog(onDismiss = { donateSheet = false })
     }
 }

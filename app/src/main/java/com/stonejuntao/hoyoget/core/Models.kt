@@ -140,8 +140,8 @@ enum class CloudGame(val label: String, val defaultUrl: String) {
 }
 
 object AppInfo {
-    const val VERSION_NAME = "2.5.2"
-    const val VERSION_CODE = 2005002
+    const val VERSION_NAME = "2.5.3"
+    const val VERSION_CODE = 2005003
     const val PRIVACY_VERSION = 1
     /** 关于页展示的开发者署名。 */
     const val DEVELOPER_NAME = "小伙伴"
@@ -152,6 +152,11 @@ object AppInfo {
     const val GITHUB_REPO = "Stonejuntao/HoYoGet-Rewrite"
     const val GITHUB_URL = "https://github.com/Stonejuntao/HoYoGet-Rewrite"
     const val GITHUB_RELEASES_URL = "https://github.com/Stonejuntao/HoYoGet-Rewrite/releases"
+    /** 原版官网已停止维护（docs / donate 均 404），文档与反馈统一指向重写版仓库。 */
+    const val DOCS_URL = "https://github.com/Stonejuntao/HoYoGet-Rewrite#readme"
+    const val ISSUES_URL = "https://github.com/Stonejuntao/HoYoGet-Rewrite/issues"
+    const val NEW_ISSUE_URL = "https://github.com/Stonejuntao/HoYoGet-Rewrite/issues/new"
+    const val LATEST_RELEASE_URL = "https://github.com/Stonejuntao/HoYoGet-Rewrite/releases/latest"
     const val SHIZUKU_GITHUB = "https://github.com/RikkaApps/Shizuku"
     const val SHIZUKU_WEBSITE = "https://shizuku.rikka.app/zh-hans/"
 

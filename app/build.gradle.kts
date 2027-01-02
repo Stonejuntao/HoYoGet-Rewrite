@@ -14,8 +14,8 @@ android {
         applicationId = "com.stonejuntao.hoyoget"
         minSdk = 24
         targetSdk = 36
-        versionCode = 2005002
-        versionName = "2.5.2"
+        versionCode = 2005003
+        versionName = "2.5.3"
     }
 
     signingConfigs {

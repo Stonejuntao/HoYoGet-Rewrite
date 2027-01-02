@@ -44,20 +44,17 @@ fun MoreTab(vm: AppViewModel, onOpen: (Screen) -> Unit) {
             SettingItem("分享", "把 HoYoGet 分享给朋友") {
                 val share = Intent(Intent.ACTION_SEND).apply {
                     type = "text/plain"
-                    putExtra(Intent.EXTRA_TEXT, "HoYoGet，一个快捷获取米家游戏抽卡分析链接的工具！官网地址：https://www.hoyoget.com/")
+                    putExtra(
+                        Intent.EXTRA_TEXT,
+                        "HoYoGet，一个快捷获取米家游戏抽卡分析链接的工具！\n下载地址：${AppInfo.LATEST_RELEASE_URL}",
+                    )
                 }
                 runCatching { context.startActivity(Intent.createChooser(share, "分享 HoYoGet")) }
                     .onFailure { vm.showToast("无法打开分享面板") }
             }
-            SettingItem("使用文档", "https://www.hoyoget.com/docs/site/") {
-                openUrl(context, "https://www.hoyoget.com/docs/site/", vm)
-            }
-            SettingItem("疑难解答", "https://www.hoyoget.com/docs/site/troubleshooting/") {
-                openUrl(context, "https://www.hoyoget.com/docs/site/troubleshooting/", vm)
-            }
-            SettingItem("反馈与建议", "https://www.hoyoget.com/feedback/") {
-                openUrl(context, "https://www.hoyoget.com/feedback/index.html?randomId=${vm.prefs.randomId}", vm)
-            }
+            SettingItem("使用文档", AppInfo.DOCS_URL) { openUrl(context, AppInfo.DOCS_URL, vm) }
+            SettingItem("疑难解答", AppInfo.ISSUES_URL) { openUrl(context, AppInfo.ISSUES_URL, vm) }
+            SettingItem("反馈与建议", AppInfo.NEW_ISSUE_URL) { openUrl(context, AppInfo.NEW_ISSUE_URL, vm) }
         }
 
         HoyoCard {

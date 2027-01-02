@@ -18,6 +18,8 @@ import com.stonejuntao.hoyoget.ui.DonateDialog
 import com.stonejuntao.hoyoget.ui.HoYoGetApp
 import com.stonejuntao.hoyoget.ui.HoYoGetTheme
 import com.stonejuntao.hoyoget.ui.LinkResultDialog
+import com.stonejuntao.hoyoget.ui.UpdateDialog
+import com.stonejuntao.hoyoget.core.UpdateInfo
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -131,6 +133,38 @@ class ScreenshotTest {
             }
         }
         saveDialog("09_dialog_donate")
+    }
+
+    @Test
+    fun captureUpdateDialog() {
+        val app = ApplicationProvider.getApplicationContext<Application>()
+        Prefs(app).clearAll()
+        val vm = AppViewModel(app)
+        val info = UpdateInfo(
+            versionName = "2.5.3",
+            versionCode = 2005003,
+            size = "1.53 MB",
+            content = """
+                # HoYoGet 重写版 v2.5.3 · 更新体验优化
+
+                本次把失效的官网入口全部换成仓库地址，并给更新弹窗加了**一键下载**。
+
+                ## 更新内容
+
+                - **一键下载**：弹窗内直接下载安装包，带进度条，下载完自动拉起安装
+                - **说明去标记**：不再显示 `#`、`**` 这类 Markdown 符号
+                - **失效链接修复**：文档 / 疑难解答 / 反馈改指 GitHub
+
+                ## 验证
+
+                单元测试全部通过；模拟器安装运行正常。
+            """.trimIndent(),
+            downloadUrl = "https://github.com/Stonejuntao/HoYoGet-Rewrite/releases/latest",
+        )
+        compose.setContent {
+            HoYoGetTheme(vm.prefs, 0) { UpdateDialog(vm, info) }
+        }
+        saveDialog("11_dialog_update")
     }
 
     @Test

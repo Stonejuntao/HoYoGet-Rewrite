@@ -149,8 +149,8 @@ class CookieAndPrefsTest {
 
     @Test
     fun appInfoConstantsMatchOriginal242() {
-        assertEquals("2.5.2", AppInfo.VERSION_NAME)
-        assertEquals(2005002, AppInfo.VERSION_CODE)
+        assertEquals("2.5.3", AppInfo.VERSION_NAME)
+        assertEquals(2005003, AppInfo.VERSION_CODE)
         assertEquals("小伙伴", AppInfo.DEVELOPER_NAME)
         assertEquals("Mozilla/5.0 miHoYoBBS/2.116.0 HoYoGet/2.4.2", AppInfo.UA)
         assertEquals("bll8iq97cem8", AppInfo.APP_ID_BBS)
